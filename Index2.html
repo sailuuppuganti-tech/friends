@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Duo Dynamics Test 👯‍♀️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --deep-purple: #1a0033;
+            --electric-purple: #df00ff;
+            --soft-purple: #9d4edd;
+            --gold: #ffcc00;
+        }
+        
+        body {
+            margin: 0; padding: 0; display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; font-family: 'Poppins', sans-serif; overflow: hidden;
+            background: radial-gradient(circle, #240046, #10002b);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08); padding: 40px; border-radius: 30px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); text-align: center;
+            width: 90%; max-width: 460px; position: relative;
+            backdrop-filter: blur(12px); border: 1.5px solid rgba(223, 0, 255, 0.3);
+            color: white;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: var(--gold); font-size: 36px; margin-bottom: 5px; }
+        #status-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--soft-purple); display: block; margin-bottom: 25px; font-weight: bold; }
+        p { font-weight: 500; margin-bottom: 30px; line-height: 1.4; font-size: 1.1rem; }
+
+        .btn-grid { display: flex; flex-direction: column; gap: 12px; }
+        
+        .option-btn, .submit-btn {
+            padding: 15px; border: 1.5px solid var(--soft-purple); border-radius: 15px;
+            background: rgba(255, 255, 255, 0.03); color: white; font-weight: 600; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:active, .option-btn.clicked, .submit-btn:active {
+            background: var(--electric-purple) !important;
+            border-color: white;
+            box-shadow: 0 0 25px var(--electric-purple);
+            transform: scale(0.96);
+        }
+
+        input[type="text"] {
+            padding: 15px; border-radius: 15px; border: 1.5px solid var(--soft-purple);
+            background: rgba(0, 0, 0, 0.3); color: white; text-align: center;
+            font-size: 1rem; width: 100%; box-sizing: border-box; margin-bottom: 20px;
+        }
+        
+        .option-btn:hover, .submit-btn:hover { background: rgba(157, 78, 221, 0.2); border-color: var(--electric-purple); }
+
+        .progress-container { height: 8px; width: 100%; background: rgba(255,255,255,0.1); position: absolute; top: 0; left: 0; border-radius: 30px 30px 0 0; }
+        #progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--soft-purple), var(--electric-purple)); transition: width 0.4s; }
+
+        .hidden { display: none !important; }
+        #no-btn { transition: 0.1s; }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="start-card">
+        <h1>Welcome! ✨</h1>
+        <p>Before we begin the ultimate vibe check, tell me your name...</p>
+        <input type="text" id="user-name" placeholder="Enter your name here...">
+        <button class="submit-btn" style="width: 100%; background: var(--soft-purple);" onclick="startGame()">LET'S PLAY! 🚀</button>
+    </div>
+
+    <div class="card hidden" id="game-card">
+        <div class="progress-container"><div id="progress-bar"></div></div>
+        <span id="status-tag">Status: Personality Check</span>
+        <h1 id="level-title">Step 1</h1>
+        <p id="question-text">Loading...</p>
+        <div id="options-container" class="btn-grid"></div>
+    </div>
+
+    <div class="card hidden" id="final-card">
+        <h1>Analysis Complete! 💜</h1>
+        <p id="final-message">Whether you're the funny one, the lazy one, or the social butterfly... you're my favorite.</p>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <button class="option-btn" style="background: #5a189a; border-color: var(--gold);" onclick="showSuccess()">BE MY VALENTINE? 🥰</button>
+            <button id="no-btn" class="option-btn" onmouseover="runAway()">No</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="success-screen">
+        <h1 style="font-size: 60px;">💖👯‍♀️</h1>
+        <h1 id="congrats-text">It's Official!</h1>
+        <p>I love you! I promise to handle the outgoing plans while you handle being the funny bestie.</p>
+    </div>
+
+<script>
+    let userName = "";
+    const questions = [
+        { q: "When someone says 'No' to a plan, who is usually the one being difficult?", options: ["Me (I have strict rules)", "You (The 'No' Queen)", "Some people just don't get the vision", "We both say yes to everything"] },
+        { q: "Who is the 'Always Lazy' person in this friendship?", options: ["Me (Professional napper)", "You (You'd stay in bed forever)", "We are both competing for the title", "Neither, we are too energetic"] },
+        { q: "Who is officially the 'Funny Girl' in our group?", options: ["Me (I'm the comedian)", "You (You make everyone laugh)", "We are a comedy duo", "We are only funny to each other"] },
+        { q: "What's the vibe: Enjoying an outgoing night or a professional office environment?", options: ["Outgoing! (Party/Clubs) 🥳", "Office vibes (Focused/Structured) 💻", "A mix of both!", "Neither, just take me to a cafe"] },
+        { q: "Do you prefer enjoying life with a single person or multiple people (big groups)?", options: ["Just me and my bestie 👯‍♀️", "The more the merrier! 🌎", "Depends on my social battery", "Just me and my cat"] },
+        { q: "Who is most likely to cancel the plans at the very last minute?", options: ["Me (The flake)", "You (The bed is too comfy)", "Neither, we always show up", "Depends if we're feeling lazy"] },
+        { q: "Who decides first where we are going out?", options: ["Me (The leader)", "You (The explorer)", "We argue for an hour first", "We just walk until we find a spot"] },
+        { q: "If we go to our 'fav spot', where are we actually headed?", options: ["Our usual cafe ☕", "A loud party/club 🎶", "The quietest corner of a park", "Straight back to our house"] }
+    ];
+
+    let currentIdx = 0;
+
+    function startGame() {
+        const nameInput = document.getElementById("user-name").value;
+        if (nameInput.trim() === "") {
+            alert("Please enter your name to start the magic! ✨");
+            return;
+        }
+        userName = nameInput;
+        document.getElementById("start-card").classList.add("hidden");
+        document.getElementById("game-card").classList.remove("hidden");
+        updateUI();
+    }
+
+    function updateUI() {
+        const data = questions[currentIdx];
+        document.getElementById("level-title").innerText = `Step ${currentIdx + 1}`;
+        document.getElementById("question-text").innerText = data.q;
+        document.getElementById("progress-bar").style.width = ((currentIdx + 1) / questions.length * 100) + "%";
+        
+        const optContainer = document.getElementById("options-container");
+        optContainer.innerHTML = "";
+
+        data.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = (e) => {
+                e.target.classList.add('clicked');
+                setTimeout(nextStep, 300);
+            };
+            optContainer.appendChild(btn);
+        });
+    }
+
+    function nextStep() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            updateUI();
+        } else {
+            document.getElementById("game-card").classList.add("hidden");
+            document.getElementById("final-card").classList.remove("hidden");
+            document.getElementById("final-message").innerText = `Whether you're the funny one, the lazy one, or the social butterfly, ${userName}... you're my favorite.`;
+        }
+    }
+
+    function runAway() {
+        const btn = document.getElementById('no-btn');
+        btn.style.position = 'fixed';
+        btn.style.left = Math.random() * (window.innerWidth - 120) + 'px';
+        btn.style.top = Math.random() * (window.innerHeight - 60) + 'px';
+    }
+
+    function showSuccess() {
+        document.getElementById("final-card").classList.add("hidden");
+        document.getElementById("success-screen").classList.remove("hidden");
+        document.getElementById("congrats-text").innerText = `It's Official, ${userName}!`;
+    }
+</script>
+</body>
+</html>
